@@ -1,0 +1,339 @@
+---
+/**
+ * One entry in the timeline. The layout is chosen from what the entry holds,
+ * not hand-placed, so new entries compose themselves:
+ *
+ *   text   notes: a large-set summary and the body, no image
+ *   split  image beside text; alternates sides down the page
+ *   wide   image across the content column, text beneath (videos, featured)
+ *   music  text beside a numbered tracklist
+ */
+import { render } from 'astro:content';
+import Plate from '~/components/Plate.astro';
+import EntryCode from '~/components/entry/EntryCode.astro';
+import EntryLinks from '~/components/entry/EntryLinks.astro';
+import Tracklist from '~/components/entry/Tracklist.astro';
+import { TYPE_LABELS, type Entry } from '~/lib/entries';
+import { formatDayMonth, isoDate } from '~/lib/format';
+import { entryVisual } from '~/lib/visual';
+
+interface Props {
+  entry: Entry;
+  /** Position in the timeline; used to alternate split layouts. */
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const d = entry.data;
+const visual = entryVisual(entry);
+
+const layout =
+  d.type === 'music'
+    ? 'music'
+    : !visual
+      ? 'text'
+      : d.featured || d.type === 'video'
+        ? 'wide'
+        : 'split';
+const flip = layout === 'split' && index % 2 === 1;
+
+const titleId = `t-${entry.id.replace(/[^\w-]/g, '-')}`;
+const primaryLink = d.type === 'video' ? d.youtube : d.links[0]?.url;
+
+const { Content } = d.type === 'note' && entry.body?.trim() ? await render(entry) : { Content: null };
+
+const facts = [
+  d.role && { k: 'Role', v: d.role },
+  d.stack.length > 0 && { k: 'Built with', v: d.stack.join(' / ') },
+  d.credits.length > 0 && { k: 'Credits', v: d.credits.join(', ') },
+  d.status && { k: 'Status', v: d.status },
+  d.location && { k: 'Place', v: d.location },
+].filter(Boolean) as { k: string; v: string }[];
+
+const visualSizes =
+  layout === 'wide'
+    ? '(min-width: 64rem) 80vw, 100vw'
+    : visual?.orientation === 'portrait'
+      ? '(min-width: 64rem) 34vw, 100vw'
+      : '(min-width: 64rem) 50vw, 100vw';
+---
+
+<article
+  class:list={[
+    'entry',
+    `entry--${layout}`,
+    `entry--${d.type}`,
+    visual && `entry--${visual.orientation}`,
+    { 'entry--flip': flip, 'entry--featured': d.featured },
+  ]}
+  aria-labelledby={titleId}
+>
+  <div class="entry__rail">
+    <EntryCode code={entry.code} number={entry.number} />
+    <time class="label" datetime={isoDate(d.date)}>{formatDayMonth(d.date)}</time>
+    <span class="label">{TYPE_LABELS[d.type].singular}</span>
+    {d.sample && <span class="label entry__sample">Sample</span>}
+    {d.draft && <span class="label entry__sample">Draft</span>}
+  </div>
+
+  {
+    visual && (
+      <div class="entry__visual">
+        {primaryLink ? (
+          <a href={primaryLink} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
+            <Plate {...visual} tone={d.tone} code={entry.code} sizes={visualSizes} />
+            {d.type === 'video' && <span class="entry__play" />}
+          </a>
+        ) : (
+          <Plate {...visual} tone={d.tone} code={entry.code} sizes={visualSizes} />
+        )}
+      </div>
+    )
+  }
+
+  <div class="entry__text">
+    <h3 class="entry__title" id={titleId}>
+      {d.title}
+      {d.for && <span class="entry__for"> for {d.for}</span>}
+    </h3>
+    <p class="entry__summary">{d.summary}</p>
+
+    {
+      Content && (
+        <div class="prose entry__body">
+          <Content />
+        </div>
+      )
+    }
+
+    {
+      facts.length > 0 && (
+        <dl class="entry__facts">
+          {facts.map((f) => (
+            <div>
+              <dt class="label">{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <EntryLinks
+      links={d.type === 'video' && d.youtube ? [{ label: 'Watch on YouTube', url: d.youtube }, ...d.links] : d.links}
+    />
+  </div>
+
+  {
+    layout === 'music' && (
+      <div class="entry__tracks">
+        <Tracklist tracks={d.tracks} />
+      </div>
+    )
+  }
+</article>
+
+<style>
+  /* ── Base (phones): rail as a row, then image, then text ──── */
+  .entry {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6) var(--space-7);
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .entry__rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .entry__rail :global(.entry-code) {
+    margin-right: var(--space-2);
+  }
+
+  .entry__sample {
+    color: var(--accent-ink);
+    border: var(--hairline) solid currentColor;
+    padding: 0.15em 0.45em 0.1em;
+  }
+
+  .entry__visual {
+    position: relative;
+  }
+
+  .entry__visual a {
+    display: block;
+  }
+
+  .entry__text {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    max-width: var(--measure);
+  }
+
+  .entry__title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    font-stretch: var(--stretch-semi);
+    line-height: 1.02;
+  }
+
+  .entry--featured .entry__title {
+    font-size: var(--text-2xl);
+    line-height: 0.98;
+  }
+
+  .entry__for {
+    font-family: var(--font-text);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.62em;
+    letter-spacing: 0;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .entry__summary {
+    color: var(--ink-2);
+  }
+
+  /* Notes have no image, so the summary carries the entry. */
+  .entry--text .entry__summary {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .entry__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-3) var(--space-5);
+    padding-top: var(--space-3);
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .entry__facts dd {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .entry__facts dd::first-letter {
+    text-transform: uppercase;
+  }
+
+  /* Play marker on video thumbnails: a plain triangle in an ink square. */
+  .entry__play {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--ink);
+  }
+
+  .entry__play::after {
+    content: '';
+    position: absolute;
+    inset: 32% 30% 32% 38%;
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transition: transform var(--duration-2) var(--ease-out);
+  }
+
+  /* ── Hover: the number takes the accent, the image leans in ─ */
+  .entry:hover :global(.entry-code__num) {
+    color: var(--accent);
+  }
+
+  .entry__visual a:hover :global(.plate__img) {
+    transform: scale(1.015);
+  }
+
+  .entry__visual a:hover .entry__play::after {
+    transform: translateX(3px);
+  }
+
+  /* ── Desktop: twelve columns, rail in the first two ───────── */
+  @media (min-width: 64rem) {
+    .entry {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+      row-gap: var(--space-5);
+      padding-block: var(--space-7) var(--space-8);
+    }
+
+    .entry__rail {
+      grid-column: 1 / span 2;
+      grid-row: 1 / span 2;
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: start;
+      position: sticky;
+      top: var(--space-5);
+      gap: var(--space-2);
+    }
+
+    .entry__rail :global(.entry-code) {
+      margin: 0 0 var(--space-2);
+    }
+
+    /* text-only */
+    .entry--text .entry__text {
+      grid-column: 3 / span 6;
+      max-width: none;
+    }
+
+    /* split: text left, image right; flipped alternates */
+    .entry--split .entry__text {
+      grid-column: 3 / span 4;
+      grid-row: 1;
+    }
+    .entry--split .entry__visual {
+      grid-column: 7 / -1;
+      grid-row: 1;
+    }
+    .entry--split.entry--flip .entry__visual {
+      grid-column: 3 / span 6;
+    }
+    .entry--split.entry--flip .entry__text {
+      grid-column: 9 / -1;
+    }
+
+    /* portraits take fewer columns so they don't tower */
+    .entry--split.entry--portrait .entry__visual {
+      grid-column: 8 / span 4;
+    }
+    .entry--split.entry--portrait .entry__text {
+      grid-column: 3 / span 4;
+    }
+    .entry--split.entry--portrait.entry--flip .entry__visual {
+      grid-column: 3 / span 4;
+    }
+    .entry--split.entry--portrait.entry--flip .entry__text {
+      grid-column: 8 / span 4;
+    }
+
+    /* wide: image across, text beneath in a narrower measure */
+    .entry--wide .entry__visual {
+      grid-column: 3 / -1;
+      grid-row: 1;
+    }
+    .entry--wide .entry__text {
+      grid-column: 3 / span 6;
+      grid-row: 2;
+    }
+
+    /* music: text beside the tracklist */
+    .entry--music .entry__text {
+      grid-column: 3 / span 4;
+      grid-row: 1;
+    }
+    .entry--music .entry__tracks {
+      grid-column: 8 / -1;
+      grid-row: 1;
+    }
+  }
+</style>

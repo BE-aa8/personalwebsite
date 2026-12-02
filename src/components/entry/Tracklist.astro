@@ -1,0 +1,119 @@
+---
+/**
+ * A monthly selection set as a numbered list, like the back of a record
+ * sleeve. Artwork sits in a small square plate; songs link to Spotify.
+ */
+import Plate from '~/components/Plate.astro';
+
+interface Track {
+  title: string;
+  artist: string;
+  album?: string;
+  artwork?: import('astro').ImageMetadata | string;
+  spotify?: string;
+  note?: string;
+}
+
+interface Props {
+  tracks: Track[];
+}
+
+const { tracks } = Astro.props;
+---
+
+<ol class="tracklist">
+  {
+    tracks.map((t, i) => {
+      const num = String(i + 1).padStart(2, '0');
+      return (
+        <li class="track">
+          <span class="track__num" aria-hidden="true">{num}</span>
+          <Plate
+            class="track__art"
+            src={t.artwork}
+            alt={t.album ? `${t.album} cover` : `Cover art for ${t.title}`}
+            ratio="1/1"
+            fit="cover"
+            widths={[96, 192]}
+            sizes="64px"
+          />
+          <span class="track__text">
+            <span class="track__title">
+              {t.spotify ? (
+                <a href={t.spotify} rel="noopener" target="_blank">
+                  {t.title}
+                  <span class="visually-hidden"> (opens Spotify in a new tab)</span>
+                </a>
+              ) : (
+                t.title
+              )}
+            </span>
+            <span class="track__artist">{t.artist}</span>
+            {t.note && <span class="track__note">{t.note}</span>}
+          </span>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .tracklist {
+    list-style: none;
+    padding: 0;
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: 2rem 3.5rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .track__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  .track :global(.track__art) {
+    width: 3.5rem;
+  }
+
+  .track__text {
+    display: grid;
+    gap: 0.1em;
+    min-width: 0;
+  }
+
+  .track__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-stretch: var(--stretch-semi);
+    font-size: var(--text-base);
+    line-height: 1.15;
+  }
+
+  .track__title a {
+    text-decoration: none;
+  }
+
+  .track__title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  .track__artist {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .track__note {
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--ink-2);
+  }
+</style>

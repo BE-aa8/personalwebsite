@@ -1,0 +1,61 @@
+---
+/**
+ * The entry identifier as a typographic object: a small mono prefix over a
+ * large light condensed number. Reads as "L-005" to assistive tech.
+ */
+import { site } from '~/config/site';
+
+interface Props {
+  code: string;
+  number: number;
+  size?: 'lg' | 'sm';
+}
+
+const { code, number, size = 'lg' } = Astro.props;
+const digits = String(number).padStart(site.entryId.digits, '0');
+---
+
+<span class:list={['entry-code', `entry-code--${size}`]} aria-label={code}>
+  <span class="entry-code__prefix" aria-hidden="true">{site.entryId.prefix}–</span>
+  <span class="entry-code__num" aria-hidden="true">{digits}</span>
+</span>
+
+<style>
+  .entry-code {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .entry-code__prefix {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-2);
+  }
+
+  .entry-code__num {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-stretch: var(--stretch-condensed);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    transition: color var(--duration-2) ease;
+  }
+
+  .entry-code--lg .entry-code__num {
+    font-size: var(--text-2xl);
+    margin-left: -0.04em;
+  }
+
+  .entry-code--sm {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.15em;
+  }
+
+  .entry-code--sm .entry-code__num {
+    font-size: var(--text-lg);
+  }
+</style>

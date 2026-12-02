@@ -159,3 +159,33 @@ hr {
 .skip-link:focus {
   transform: none;
 }
+
+/* Long-form text rendered from Markdown. */
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 0.9em;
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: 1.6em;
+  font-size: var(--text-lg);
+}
+
+.prose blockquote {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent);
+  font-style: italic;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose img {
+  margin-block: var(--space-5);
+}

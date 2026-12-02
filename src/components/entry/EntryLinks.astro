@@ -1,0 +1,62 @@
+---
+import { displayHost } from '~/lib/media';
+
+interface Props {
+  links: { label: string; url: string }[];
+}
+
+const { links } = Astro.props;
+---
+
+{
+  links.length > 0 && (
+    <ul class="entry-links">
+      {links.map((l) => (
+        <li>
+          <a href={l.url} rel="noopener" target="_blank">
+            <span class="entry-links__label">{l.label}</span>
+            <span class="entry-links__arrow" aria-hidden="true">↗</span>
+            <span class="visually-hidden"> (opens {displayHost(l.url)} in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .entry-links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    border-bottom: var(--hairline) solid var(--ink);
+    padding-bottom: 0.15em;
+  }
+
+  .entry-links__arrow {
+    display: inline-block;
+    transition: transform var(--duration-2) var(--ease-out);
+  }
+
+  a:hover {
+    color: var(--accent-ink);
+    border-color: currentColor;
+  }
+
+  a:hover .entry-links__arrow {
+    transform: translate(2px, -2px);
+  }
+</style>

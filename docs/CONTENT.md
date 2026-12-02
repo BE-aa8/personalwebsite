@@ -50,9 +50,23 @@ By type:
 - **project:** `for` (renders "for Ryan"), `role`, `stack` (list), `credits` (list), `status` (`live`, `in progress`, `archived`, `retired`)
 - **music:** `tracks` (each with `title`, `artist`, optional `album`, `artwork`, `spotify`, `note`)
 - **photo:** `location`, `images` (each with `src`, `alt`, optional `caption`)
-- **video:** `youtube` (required; the thumbnail is fetched automatically)
+- **video:** `youtube` (required). The thumbnail comes straight from YouTube; set `cover` to use your own instead.
 
 Blank properties are ignored, so you can leave unused template fields empty. A missing required field stops the build with a message naming the file and field.
+
+## How entries are laid out in the timeline
+
+You don't choose layouts; they follow from what an entry has:
+
+| Entry has… | Layout |
+| --- | --- |
+| No image (notes, unlinked projects) | Text-led: the summary is set large |
+| A cover or photo | Image beside the text, alternating sides down the page. Portrait photos get a narrower column. |
+| `type: video` or `featured: true` | Image across the full column, text beneath |
+| `type: music` | Text beside a numbered tracklist |
+| A link but no screenshot (projects) | The domain name typeset on a plate |
+
+Photos are never cropped. Screenshots and video thumbnails sit in fixed 16:10 and 16:9 frames.
 
 ## Sample content
 

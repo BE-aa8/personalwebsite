@@ -6,4 +6,4 @@ summary: Sample note. A few lines on what happened this month, written the way y
 sample: true
 ---
 
-Notes can be as short as a sentence or run a few paragraphs. This body text appears when the entry is expanded.
+Notes can be as short as a sentence or run a few paragraphs. The body text appears under the summary in the timeline.

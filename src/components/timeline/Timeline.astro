@@ -1,0 +1,90 @@
+---
+import TimelineEntry from './TimelineEntry.astro';
+import { groupByMonth, type Entry } from '~/lib/entries';
+import { formatMonth, formatYear } from '~/lib/format';
+
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+const months = groupByMonth(entries);
+let index = 0;
+---
+
+<div class="timeline page">
+  {
+    months.map((m) => (
+      <section class="month" aria-labelledby={`m-${m.key}`}>
+        <header class="month__head">
+          <span class="label month__year">{formatYear(m.date)}</span>
+          <h2 class="month__name" id={`m-${m.key}`}>
+            {formatMonth(m.date)}
+            <span class="visually-hidden"> {formatYear(m.date)}</span>
+          </h2>
+          <span class="label month__count">
+            {m.entries.length} {m.entries.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </header>
+        {m.entries.map((entry) => (
+          <TimelineEntry entry={entry} index={index++} />
+        ))}
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .timeline {
+    padding-top: var(--space-7);
+  }
+
+  .month + .month {
+    margin-top: var(--space-4);
+  }
+
+  .month__head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    border-top: 2px solid var(--rule-strong);
+    padding-top: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .month__name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: var(--text-3xl);
+    font-weight: 300;
+    font-stretch: var(--stretch-condensed);
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  .month__count {
+    justify-self: end;
+  }
+
+  @media (min-width: 64rem) {
+    .month__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+
+    .month__year {
+      grid-column: 1 / span 2;
+    }
+
+    .month__name {
+      grid-column: 3 / span 8;
+      grid-row: 1;
+    }
+
+    .month__count {
+      grid-column: 11 / -1;
+    }
+  }
+</style>

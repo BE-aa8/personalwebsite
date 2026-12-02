@@ -63,3 +63,27 @@ export async function getActiveTypes(): Promise<EntryType[]> {
   const present = new Set((await getEntries()).map((e) => e.data.type));
   return (Object.keys(TYPE_LABELS) as EntryType[]).filter((t) => present.has(t));
 }
+
+export type MonthGroup = {
+  /** "2026-11" */
+  key: string;
+  /** First day of the month (UTC). */
+  date: Date;
+  entries: Entry[];
+};
+
+/** Groups newest-first entries into newest-first months. */
+export function groupByMonth(entries: Entry[]): MonthGroup[] {
+  const groups: MonthGroup[] = [];
+  for (const entry of entries) {
+    const d = entry.data.date;
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    let group = groups.at(-1);
+    if (group?.key !== key) {
+      group = { key, date: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)), entries: [] };
+      groups.push(group);
+    }
+    group.entries.push(entry);
+  }
+  return groups;
+}
