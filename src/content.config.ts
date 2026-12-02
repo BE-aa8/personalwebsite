@@ -87,6 +87,8 @@ const entries = defineCollection({
         featured: z.boolean().default(false),
         /** Hidden from the built site but still numbered locally in dev. */
         draft: z.boolean().default(false),
+        /** Optional fixed address. By default it comes from the title. */
+        slug: z.string().optional(),
         /** Marks placeholder/sample content so it is never mistaken for the real thing. */
         sample: z.boolean().default(false),
 

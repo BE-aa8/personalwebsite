@@ -11,6 +11,7 @@
 import { render } from 'astro:content';
 import Plate from '~/components/Plate.astro';
 import EntryCode from '~/components/entry/EntryCode.astro';
+import EntryFacts from '~/components/entry/EntryFacts.astro';
 import EntryLinks from '~/components/entry/EntryLinks.astro';
 import Tracklist from '~/components/entry/Tracklist.astro';
 import { TYPE_LABELS, type Entry } from '~/lib/entries';
@@ -38,17 +39,10 @@ const layout =
 const flip = layout === 'split' && index % 2 === 1;
 
 const titleId = `t-${entry.id.replace(/[^\w-]/g, '-')}`;
-const primaryLink = d.type === 'video' ? d.youtube : d.links[0]?.url;
 
 const { Content } = d.type === 'note' && entry.body?.trim() ? await render(entry) : { Content: null };
 
-const facts = [
-  d.role && { k: 'Role', v: d.role },
-  d.stack.length > 0 && { k: 'Built with', v: d.stack.join(' / ') },
-  d.credits.length > 0 && { k: 'Credits', v: d.credits.join(', ') },
-  d.status && { k: 'Status', v: d.status },
-  d.location && { k: 'Place', v: d.location },
-].filter(Boolean) as { k: string; v: string }[];
+
 
 const visualSizes =
   layout === 'wide'
@@ -79,21 +73,17 @@ const visualSizes =
   {
     visual && (
       <div class="entry__visual">
-        {primaryLink ? (
-          <a href={primaryLink} rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">
-            <Plate {...visual} tone={d.tone} code={entry.code} sizes={visualSizes} />
-            {d.type === 'video' && <span class="entry__play" />}
-          </a>
-        ) : (
+        <a href={entry.href} tabindex="-1" aria-hidden="true">
           <Plate {...visual} tone={d.tone} code={entry.code} sizes={visualSizes} />
-        )}
+          {d.type === 'video' && <span class="entry__play" />}
+        </a>
       </div>
     )
   }
 
   <div class="entry__text">
     <h3 class="entry__title" id={titleId}>
-      {d.title}
+      <a href={entry.href}>{d.title}</a>
       {d.for && <span class="entry__for"> for {d.for}</span>}
     </h3>
     <p class="entry__summary">{d.summary}</p>
@@ -106,18 +96,7 @@ const visualSizes =
       )
     }
 
-    {
-      facts.length > 0 && (
-        <dl class="entry__facts">
-          {facts.map((f) => (
-            <div>
-              <dt class="label">{f.k}</dt>
-              <dd>{f.v}</dd>
-            </div>
-          ))}
-        </dl>
-      )
-    }
+    <EntryFacts entry={entry} />
 
     <EntryLinks
       links={d.type === 'video' && d.youtube ? [{ label: 'Watch on YouTube', url: d.youtube }, ...d.links] : d.links}
@@ -181,6 +160,16 @@ const visualSizes =
     line-height: 1.02;
   }
 
+  .entry__title a {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+    transition: background-size var(--duration-2) var(--ease-out);
+  }
+
+  .entry__title a:hover {
+    background-size: 100% 2px;
+  }
+
   .entry--featured .entry__title {
     font-size: var(--text-2xl);
     line-height: 0.98;
@@ -205,23 +194,6 @@ const visualSizes =
     font-size: var(--text-lg);
     line-height: 1.35;
     color: var(--ink);
-  }
-
-  .entry__facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-3) var(--space-5);
-    padding-top: var(--space-3);
-    border-top: var(--hairline) solid var(--rule);
-  }
-
-  .entry__facts dd {
-    margin: 0;
-    font-size: var(--text-sm);
-  }
-
-  .entry__facts dd::first-letter {
-    text-transform: uppercase;
   }
 
   /* Play marker on video thumbnails: a plain triangle in an ink square. */

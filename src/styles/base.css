@@ -101,6 +101,11 @@ hr {
   border-top: var(--hairline) solid var(--rule);
 }
 
+/* `hidden` must win over component display rules (used by filters). */
+[hidden] {
+  display: none !important;
+}
+
 /* ── Primitives ─────────────────────────────────────────────── */
 
 /* Small uppercase metadata label. */

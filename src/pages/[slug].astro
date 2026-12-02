@@ -1,0 +1,337 @@
+---
+/**
+ * A single entry at its title address, e.g. /rc-power-washing/.
+ */
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Plate from '~/components/Plate.astro';
+import EntryCode from '~/components/entry/EntryCode.astro';
+import EntryFacts from '~/components/entry/EntryFacts.astro';
+import EntryLinks from '~/components/entry/EntryLinks.astro';
+import Tracklist from '~/components/entry/Tracklist.astro';
+import { getEntries, getNeighbours, TYPE_LABELS, type Entry } from '~/lib/entries';
+import { formatFull, isoDate } from '~/lib/format';
+import { youtubeId, youtubeThumb } from '~/lib/media';
+import { entryVisual } from '~/lib/visual';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return entries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+interface Props {
+  entry: Entry;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+const { newer, older } = await getNeighbours(entry);
+
+const videoId = d.type === 'video' && d.youtube ? youtubeId(d.youtube) : undefined;
+const visual = videoId ? undefined : entryVisual(entry);
+// The cover is already shown as the main visual; don't repeat the first gallery image.
+const gallery = d.cover ? d.images : d.images.slice(1);
+
+const links =
+  d.type === 'video' && d.youtube ? [{ label: 'Watch on YouTube', url: d.youtube }, ...d.links] : d.links;
+
+// Social card: the cover (resized), else the YouTube thumbnail.
+const socialImage = d.cover
+  ? (await getImage({ src: d.cover, width: 1200, format: 'jpeg' })).src
+  : videoId
+    ? youtubeThumb(videoId).src
+    : undefined;
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.summary}
+  image={socialImage}
+  masthead="compact"
+  noindex={d.draft}
+>
+  <article class:list={['single page', `single--${d.type}`]}>
+    <header class="single__head">
+      <div class="single__rail">
+        <EntryCode code={entry.code} number={entry.number} />
+        <time class="label" datetime={isoDate(d.date)}>{formatFull(d.date)}</time>
+        <span class="label">{TYPE_LABELS[d.type].singular}</span>
+        {d.sample && <span class="label tag">Sample</span>}
+        {d.draft && <span class="label tag">Draft</span>}
+      </div>
+      <div class="single__titles">
+        <h1 class="single__title">{d.title}</h1>
+        {d.for && <p class="single__for">for {d.for}</p>}
+        <p class="single__summary">{d.summary}</p>
+      </div>
+    </header>
+
+    {
+      videoId && (
+        <div class="single__media">
+          <div class="embed">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`}
+              title={`YouTube video: ${d.title}`}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            />
+          </div>
+        </div>
+      )
+    }
+
+    {
+      visual && (
+        <figure
+          class:list={['single__media', visual.orientation === 'portrait' && 'single__media--portrait']}
+        >
+          <Plate
+            {...visual}
+            tone={d.tone}
+            code={entry.code}
+            loading="eager"
+            sizes="(min-width: 64rem) 84vw, 100vw"
+            widths={[640, 1024, 1600, 2400]}
+          />
+        </figure>
+      )
+    }
+
+    <div class="single__body">
+      <div class="single__main">
+        {d.type === 'music' && <Tracklist tracks={d.tracks} />}
+        {
+          hasBody && (
+            <div class="prose">
+              <Content />
+            </div>
+          )
+        }
+        {
+          gallery.length > 0 && (
+            <div class="gallery">
+              {gallery.map((img) => (
+                <figure>
+                  <Plate src={img.src} alt={img.alt} ratio="auto" sizes="(min-width: 64rem) 50vw, 100vw" />
+                  {img.caption && <figcaption class="label">{img.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="single__aside" aria-label="Details">
+        <EntryFacts entry={entry} layout="stack" />
+        <EntryLinks links={links} />
+        {
+          d.tags.length > 0 && (
+            <p class="label">
+              {d.tags.map((t) => `#${t}`).join('  ')}
+            </p>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+
+  <nav class="neighbours page" aria-label="More entries">
+    {
+      newer ? (
+        <a class="neighbour neighbour--newer" href={newer.href} rel="prev">
+          <span class="label">← Newer · {newer.code}</span>
+          <span class="neighbour__title">{newer.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      older && (
+        <a class="neighbour neighbour--older" href={older.href} rel="next">
+          <span class="label">Older · {older.code} →</span>
+          <span class="neighbour__title">{older.data.title}</span>
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>
+
+<style>
+  .single {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+
+  .single__head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .single__rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .tag {
+    color: var(--accent-ink);
+    border: var(--hairline) solid currentColor;
+    padding: 0.15em 0.45em 0.1em;
+  }
+
+  .single__titles {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .single__title {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    font-stretch: var(--stretch-semi);
+    line-height: 0.95;
+    padding-bottom: 0.12em; /* room for descenders above the summary */
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+
+  .single__for {
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--ink-2);
+  }
+
+  .single__summary {
+    max-width: 38rem;
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .single__media--portrait {
+    max-width: 36rem;
+  }
+
+  .embed {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+  }
+
+  .embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .single__body {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .single__main {
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
+  }
+
+  .single__aside {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--column-gap);
+    align-items: end;
+  }
+
+  .gallery figure {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* ── Older / newer ───────────────────────────────────────── */
+  .neighbours {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--column-gap);
+    margin-top: var(--space-8);
+  }
+
+  .neighbour {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 2px solid var(--rule-strong);
+    text-decoration: none;
+  }
+
+  .neighbour--older {
+    text-align: right;
+    grid-column: 2;
+  }
+
+  .neighbour__title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-stretch: var(--stretch-semi);
+    line-height: 1.05;
+  }
+
+  .neighbour:hover .neighbour__title {
+    color: var(--accent-ink);
+  }
+
+  @media (min-width: 64rem) {
+    .single {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+      row-gap: var(--space-7);
+      padding-top: var(--space-7);
+    }
+
+    .single__head,
+    .single__body {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .single__rail {
+      grid-column: 1 / span 2;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .single__titles {
+      grid-column: 3 / -1;
+    }
+
+    .single__media {
+      grid-column: 3 / -1;
+    }
+
+    .single__main {
+      grid-column: 3 / span 6;
+    }
+
+    .single__aside {
+      grid-column: 10 / -1;
+      position: sticky;
+      top: var(--space-5);
+    }
+  }
+</style>

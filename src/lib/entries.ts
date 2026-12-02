@@ -12,6 +12,10 @@ export type Entry = CollectionEntry<'entries'> & {
   number: number;
   /** Display identifier, e.g. "L-007". */
   code: string;
+  /** URL segment, from the title: /this-website/ */
+  slug: string;
+  /** Root-relative permalink. */
+  href: string;
 };
 
 export const TYPE_LABELS: Record<EntryType, { singular: string; plural: string }> = {
@@ -48,9 +52,63 @@ async function load(): Promise<Entry[]> {
     (a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id),
   );
 
-  return chronological
-    .map((entry, i) => ({ ...entry, number: i + 1, code: formatCode(i + 1) }))
-    .reverse();
+  const taken = new Set<string>(RESERVED_SLUGS);
+  const numbered = chronological.map((entry, i) => {
+    const slug = assignSlug(entry, taken);
+    return { ...entry, number: i + 1, code: formatCode(i + 1), slug, href: `/${slug}/` };
+  });
+
+  return numbered.reverse();
+}
+
+/** Top-level paths owned by the site itself. */
+const RESERVED_SLUGS = ['grid', 'index', 'system', '404', 'entries', 'rss', 'feed', 'media', '_astro'];
+
+export function slugify(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Addresses come from the title. Entries are processed oldest first, so the
+ * first "Five songs" keeps /five-songs/ and later ones get the month appended
+ * (/five-songs-december-2026/). Adding a new entry never changes an existing
+ * address. A `slug` set in frontmatter always wins, and must be unique.
+ */
+function assignSlug(entry: CollectionEntry<'entries'>, taken: Set<string>): string {
+  const { data } = entry;
+
+  if (data.slug) {
+    const pinned = slugify(data.slug);
+    if (taken.has(pinned)) {
+      throw new Error(`Entry "${entry.id}": slug "${pinned}" is already used. Choose another \`slug\`.`);
+    }
+    taken.add(pinned);
+    return pinned;
+  }
+
+  const base = slugify(data.title) || 'entry';
+  const month = data.date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }).toLowerCase();
+  const candidates = [base, `${base}-${month}-${data.date.getUTCFullYear()}`];
+
+  let slug = candidates.find((c) => !taken.has(c));
+  for (let n = 2; !slug; n++) {
+    if (!taken.has(`${candidates[1]}-${n}`)) slug = `${candidates[1]}-${n}`;
+  }
+  taken.add(slug);
+  return slug;
+}
+
+/** The entries either side of one in time. */
+export async function getNeighbours(entry: Entry): Promise<{ newer?: Entry; older?: Entry }> {
+  const all = await getEntries();
+  const i = all.findIndex((e) => e.id === entry.id);
+  return { newer: all[i - 1], older: all[i + 1] };
 }
 
 /** Entries of one type, newest first. */

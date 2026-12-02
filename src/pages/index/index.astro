@@ -1,16 +1,335 @@
 ---
+/**
+ * Index: every entry as one line. Rows are native <details>, so they open
+ * with keyboard or pointer and work without JavaScript. Opening a row reveals
+ * the entry's image, text, facts and links; projects get the fullest layout.
+ */
+import { render } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import Plate from '~/components/Plate.astro';
+import TypeFilter from '~/components/TypeFilter.astro';
+import EntryFacts from '~/components/entry/EntryFacts.astro';
+import EntryLinks from '~/components/entry/EntryLinks.astro';
+import Tracklist from '~/components/entry/Tracklist.astro';
+import { getEntries, TYPE_LABELS } from '~/lib/entries';
+import { isoDate } from '~/lib/format';
+import { entryVisual } from '~/lib/visual';
+import type { EntryType } from '~/content.config';
+
+const entries = await getEntries();
+
+const rows = await Promise.all(
+  entries.map(async (entry) => {
+    const hasBody = Boolean(entry.body?.trim());
+    const { Content } = hasBody ? await render(entry) : { Content: null };
+    return { entry, Content, visual: entryVisual(entry), year: entry.data.date.getUTCFullYear() };
+  }),
+);
+
+const counts: Partial<Record<EntryType, number>> = {};
+for (const e of entries) counts[e.data.type] = (counts[e.data.type] ?? 0) + 1;
+
+/** 2026.11.14 — an archive stamp. */
+const stamp = (d: Date) => isoDate(d).replaceAll('-', '.');
 ---
 
-<BaseLayout view="index" title="Index">
-  <section class="page pending">
+<BaseLayout view="index" title="Index" description="Every entry in one list.">
+  <div class="page index-view">
     <h1 class="visually-hidden">Index</h1>
-    <p class="label">The Index view arrives in Phase 3.</p>
-  </section>
+    <TypeFilter scope="index" counts={counts} total={entries.length} />
+
+    <div class="index-head label" aria-hidden="true">
+      <span>No.</span>
+      <span>Title</span>
+      <span class="col-type">Type</span>
+      <span class="col-date">Date</span>
+    </div>
+
+    <div class="index-list" data-filter-scope="index">
+      {
+        rows.map(({ entry, Content, visual, year }, i) => {
+          const d = entry.data;
+          const newYear = i === 0 || rows[i - 1].year !== year;
+          const rich = d.type === 'project';
+          return (
+            <>
+              {newYear && (
+                <h2 class="index-year" data-filter-group>
+                  {year}
+                </h2>
+              )}
+              <details class:list={['row', `row--${d.type}`, { 'row--rich': rich }]} data-type={d.type}>
+                <summary class="row__line">
+                  <span class="code row__code">{entry.code}</span>
+                  <span class="row__title">
+                    {d.title}
+                    {d.for && <em class="row__for"> for {d.for}</em>}
+                    {d.sample && <span class="label row__tag">Sample</span>}
+                  </span>
+                  <span class="label col-type">{TYPE_LABELS[d.type].singular}</span>
+                  <time class="label col-date" datetime={isoDate(d.date)}>
+                    {stamp(d.date)}
+                  </time>
+                  <span class="row__toggle" aria-hidden="true" />
+                </summary>
+
+                <div class:list={['row__body', visual || d.type === 'music' ? 'row__body--split' : 'row__body--text']}>
+                  {d.type === 'music' ? (
+                    <div class="row__media">
+                      <Tracklist tracks={d.tracks} />
+                    </div>
+                  ) : (
+                    visual && (
+                      <div class="row__media">
+                        <Plate {...visual} tone={d.tone} code={entry.code} sizes="(min-width: 64rem) 45vw, 100vw" />
+                      </div>
+                    )
+                  )}
+
+                  <div class="row__text">
+                    <p class="row__summary">{d.summary}</p>
+                    {Content && (
+                      <div class="prose row__prose">
+                        <Content />
+                      </div>
+                    )}
+                    <EntryFacts entry={entry} layout={rich ? 'stack' : 'grid'} />
+                    <EntryLinks
+                      links={
+                        d.type === 'video' && d.youtube
+                          ? [{ label: 'Watch on YouTube', url: d.youtube }, ...d.links]
+                          : d.links
+                      }
+                    />
+                    <a class="row__open" href={entry.href}>
+                      Open {entry.code} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </details>
+            </>
+          );
+        })
+      }
+    </div>
+  </div>
 </BaseLayout>
 
 <style>
-  .pending {
-    padding-block: var(--space-8);
+  .index-view {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+  }
+
+  /* Shared column template for the header and every row. */
+  .index-head,
+  .row__line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 1.25rem;
+    align-items: baseline;
+    column-gap: var(--column-gap);
+  }
+
+  .col-type,
+  .col-date {
+    display: none;
+  }
+
+  .index-head {
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .index-year {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-2);
+    padding: var(--space-5) 0 var(--space-2);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .index-list > .index-year:first-child {
+    padding-top: var(--space-2);
+  }
+
+  .row {
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .row__line {
+    padding-block: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color var(--duration-1) ease;
+  }
+
+  .row__line::-webkit-details-marker {
+    display: none;
+  }
+
+  .row__line:hover {
+    background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+  }
+
+  .row__code {
+    font-size: var(--text-sm);
+    transition: color var(--duration-1) ease;
+  }
+
+  .row__line:hover .row__code,
+  .row[open] .row__code {
+    color: var(--accent-ink);
+  }
+
+  .row__title {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-stretch: var(--stretch-semi);
+    font-size: var(--text-lg);
+    line-height: 1.1;
+  }
+
+  .row__for {
+    font-family: var(--font-text);
+    font-weight: 400;
+    font-size: 0.75em;
+    color: var(--ink-2);
+  }
+
+  .row__tag {
+    display: inline-block;
+    margin-left: var(--space-2);
+    vertical-align: 0.25em;
+    color: var(--accent-ink);
+    border: var(--hairline) solid currentColor;
+    padding: 0.15em 0.45em 0.1em;
+  }
+
+  /* Plus that turns into a minus. */
+  .row__toggle {
+    position: relative;
+    width: 0.75rem;
+    height: 0.75rem;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .row__toggle::before,
+  .row__toggle::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 0.75px) 0 auto;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--duration-2) var(--ease-out);
+  }
+
+  .row__toggle::after {
+    transform: rotate(90deg);
+  }
+
+  .row[open] .row__toggle::after {
+    transform: rotate(0deg);
+  }
+
+  /* ── Expanded content ─────────────────────────────────────── */
+  .row__body {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-2) 0 var(--space-6);
+  }
+
+  .row__text {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    max-width: var(--measure);
+  }
+
+  .row__summary {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .row__open {
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-stretch: var(--stretch-semi);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    border-bottom: 2px solid currentColor;
+  }
+
+  .row__open:hover {
+    color: var(--accent-ink);
+  }
+
+  /* Smooth open where the browser supports animating to auto height. */
+  @supports selector(::details-content) {
+    .row {
+      interpolate-size: allow-keywords;
+    }
+
+    .row::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size var(--duration-3) var(--ease-out),
+        content-visibility var(--duration-3) allow-discrete;
+    }
+
+    .row[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .index-head,
+    .row__line {
+      grid-template-columns: 5.5rem minmax(0, 1fr) 8rem 7rem 1.25rem;
+    }
+
+    .col-type,
+    .col-date {
+      display: block;
+    }
+
+    .col-date {
+      text-align: right;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .row__body {
+      grid-template-columns: 5.5rem repeat(10, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+
+    .row__body--text .row__text {
+      grid-column: 2 / span 6;
+    }
+
+    .row__body--split .row__media {
+      grid-column: 2 / span 5;
+    }
+
+    .row__body--split .row__text {
+      grid-column: 8 / -1;
+    }
+
+    /* Projects: a larger image beside a stacked fact sheet. */
+    .row--rich .row__body--split .row__media {
+      grid-column: 2 / span 6;
+    }
+
+    .row--rich .row__body--split .row__text {
+      grid-column: 9 / -1;
+    }
   }
 </style>

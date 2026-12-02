@@ -41,6 +41,7 @@ Every entry:
 | `tags` | no | |
 | `featured` | no | `true` gives a larger treatment |
 | `draft` | no | `true` hides it from the live site |
+| `slug` | no | Fixes the page address. By default it comes from the title. |
 | `sample` | no | Marks placeholder content |
 
 Body text below the properties becomes the expanded content.
@@ -53,6 +54,18 @@ By type:
 - **video:** `youtube` (required). The thumbnail comes straight from YouTube; set `cover` to use your own instead.
 
 Blank properties are ignored, so you can leave unused template fields empty. A missing required field stops the build with a message naming the file and field.
+
+## Addresses
+
+Each entry gets a page at an address made from its title, e.g. `/rc-power-washing/`.
+If two entries share a title, the older one keeps the plain address and newer ones get the month added: `/five-songs-december-2026/`. Adding entries never changes an existing address.
+**Renaming an entry changes its address.** If you want to rename something without breaking links, set `slug:` to the old address first.
+
+## The three views
+
+- **Timeline** (home): everything, newest first, grouped by month.
+- **Grid:** pictures first. Songs with album art become their own tiles; notes and imageless entries become small typeset cards.
+- **Index:** one line per entry, with year dividers. Click a row to expand it. The type filter on Grid and Index can be linked, e.g. `/index/?type=project`.
 
 ## How entries are laid out in the timeline
 

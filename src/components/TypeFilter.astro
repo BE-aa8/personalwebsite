@@ -1,0 +1,144 @@
+---
+/**
+ * Filter a list of items by entry type.
+ *
+ * Items live inside an element with `data-filter-scope="<scope>"` and carry
+ * `data-type`. Optional group headings carry `data-filter-group` and are hidden
+ * when every item after them (until the next group) is hidden.
+ *
+ * Progressive enhancement: the bar is hidden until the script runs, so without
+ * JavaScript everything is simply shown. The choice is kept in ?type= so a
+ * filtered view can be linked.
+ */
+import { TYPE_LABELS } from '~/lib/entries';
+import type { EntryType } from '~/content.config';
+
+interface Props {
+  scope: string;
+  counts: Partial<Record<EntryType, number>>;
+  total: number;
+  /** What one item is called, for the status line: "entries", "pictures". */
+  noun?: string;
+}
+
+const { scope, counts, total, noun = 'entries' } = Astro.props;
+const types = (Object.keys(TYPE_LABELS) as EntryType[]).filter((t) => counts[t]);
+---
+
+<div class="type-filter" data-filter-for={scope} data-noun={noun} hidden>
+  <div class="type-filter__buttons" role="group" aria-label="Filter by type">
+    <button type="button" data-value="" aria-pressed="true">
+      All <span class="type-filter__count">{total}</span>
+    </button>
+    {
+      types.map((t) => (
+        <button type="button" data-value={t} aria-pressed="false">
+          {TYPE_LABELS[t].plural} <span class="type-filter__count">{counts[t]}</span>
+        </button>
+      ))
+    }
+  </div>
+  <p class="label type-filter__status" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-filter-for]')) {
+    const scope = document.querySelector<HTMLElement>(`[data-filter-scope="${bar.dataset.filterFor}"]`);
+    if (!scope) continue;
+
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button[data-value]')];
+    const status = bar.querySelector<HTMLElement>('[role="status"]')!;
+    const noun = bar.dataset.noun ?? 'entries';
+    const valid = new Set(buttons.map((b) => b.dataset.value));
+
+    const apply = (value: string, updateUrl: boolean) => {
+      const items = [...scope.querySelectorAll<HTMLElement>('[data-type]')];
+      let shown = 0;
+      for (const item of items) {
+        const match = !value || item.dataset.type === value;
+        item.hidden = !match;
+        if (match) shown++;
+      }
+
+      // Hide group headings whose items are all hidden.
+      for (const group of scope.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+        let sibling = group.nextElementSibling as HTMLElement | null;
+        let any = false;
+        while (sibling && !sibling.hasAttribute('data-filter-group')) {
+          if (sibling.dataset.type && !sibling.hidden) any = true;
+          sibling = sibling.nextElementSibling as HTMLElement | null;
+        }
+        group.hidden = !any;
+      }
+
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+      status.textContent = value ? `Showing ${shown} of ${items.length} ${noun}` : '';
+
+      if (updateUrl) {
+        const url = new URL(location.href);
+        if (value) url.searchParams.set('type', value);
+        else url.searchParams.delete('type');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.value ?? '', true));
+
+    const initial = new URL(location.href).searchParams.get('type') ?? '';
+    apply(valid.has(initial) ? initial : '', false);
+    bar.hidden = false;
+  }
+</script>
+
+<style>
+  .type-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .type-filter[hidden] {
+    display: none;
+  }
+
+  .type-filter__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    padding: 0.45em 0.8em 0.4em;
+    border: var(--hairline) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-2);
+    transition:
+      background-color var(--duration-1) ease,
+      color var(--duration-1) ease,
+      border-color var(--duration-1) ease;
+  }
+
+  button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .type-filter__count {
+    opacity: 0.6;
+  }
+</style>

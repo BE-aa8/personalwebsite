@@ -1,0 +1,62 @@
+---
+/** Role / Built with / Credits / Status / Place, as a small definition grid. */
+import type { Entry } from '~/lib/entries';
+
+interface Props {
+  entry: Entry;
+  /** `grid` flows across columns; `stack` is one fact per row (sidebars). */
+  layout?: 'grid' | 'stack';
+}
+
+const { entry, layout = 'grid' } = Astro.props;
+const d = entry.data;
+
+const facts = [
+  d.for && { k: 'Made for', v: d.for },
+  d.role && { k: 'Role', v: d.role },
+  d.stack.length > 0 && { k: 'Built with', v: d.stack.join(' / ') },
+  d.credits.length > 0 && { k: 'Credits', v: d.credits.join(', ') },
+  d.status && { k: 'Status', v: d.status },
+  d.location && { k: 'Place', v: d.location },
+].filter(Boolean) as { k: string; v: string }[];
+---
+
+{
+  facts.length > 0 && (
+    <dl class:list={['facts', `facts--${layout}`]}>
+      {facts.map((f) => (
+        <div>
+          <dt class="label">{f.k}</dt>
+          <dd>{f.v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .facts {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    padding-top: var(--space-3);
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .facts--grid {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+
+  .facts--stack > div + div {
+    padding-top: var(--space-3);
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  dd::first-letter {
+    text-transform: uppercase;
+  }
+</style>
