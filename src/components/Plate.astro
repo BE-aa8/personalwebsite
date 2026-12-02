@@ -1,0 +1,181 @@
+---
+/**
+ * Plate — the single image treatment used everywhere.
+ *
+ * An image sits on a toned plate at an intentional aspect ratio.
+ *   fit="contain" (default) matts the image inside the plate: nothing is cropped,
+ *                 and the tone fills the margin like a print mount.
+ *   fit="cover"   fills the frame; use only where cropping is acceptable.
+ *   ratio="auto"  uses the image's own proportions.
+ *
+ * With no image, the plate becomes a typographic card (entry code + type) with
+ * registration marks, so imageless entries still hold their place in a layout.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export type PlateRatio = 'auto' | '1/1' | '4/5' | '3/4' | '3/2' | '4/3' | '16/9';
+
+interface Props {
+  src?: ImageMetadata | string;
+  alt?: string;
+  ratio?: PlateRatio;
+  fit?: 'contain' | 'cover';
+  /** Plate background, e.g. "#d9cbb4". Defaults to the paper-2 token. */
+  tone?: string;
+  /** Pixel widths the browser may choose from, and the matching `sizes` hint. */
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  /** Shown on the typographic fallback. */
+  code?: string;
+  kind?: string;
+  class?: string;
+}
+
+const {
+  src,
+  alt = '',
+  ratio = '3/2',
+  fit = 'contain',
+  tone,
+  widths = [480, 800, 1200, 1800],
+  sizes = '(min-width: 64rem) 50vw, 100vw',
+  loading = 'lazy',
+  code,
+  kind,
+  class: className,
+} = Astro.props;
+
+const style = [ratio !== 'auto' && `--ratio: ${ratio}`, tone && `--tone: ${tone}`]
+  .filter(Boolean)
+  .join('; ');
+
+const isRemote = typeof src === 'string';
+---
+
+<div
+  class:list={['plate', `plate--${fit}`, { 'plate--auto': ratio === 'auto', 'plate--empty': !src }, className]}
+  style={style || undefined}
+>
+  {
+    src ? (
+      <Image
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        loading={loading}
+        decoding="async"
+        inferSize={isRemote || undefined}
+        class="plate__img"
+      />
+    ) : (
+      <div class="plate__fallback" aria-hidden="true">
+        <span class="mark mark--tl" />
+        <span class="mark mark--tr" />
+        <span class="mark mark--bl" />
+        <span class="mark mark--br" />
+        {code && <span class="plate__code">{code}</span>}
+        {kind && <span class="label plate__kind">{kind}</span>}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .plate {
+    --tone: var(--paper-2);
+    --ratio: 3 / 2;
+    --matt: 6%;
+    position: relative;
+    aspect-ratio: var(--ratio);
+    background: var(--tone);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .plate--auto {
+    aspect-ratio: auto;
+  }
+
+  .plate__img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .plate--contain:not(.plate--auto) .plate__img {
+    position: absolute;
+    inset: var(--matt);
+    width: calc(100% - 2 * var(--matt));
+    height: calc(100% - 2 * var(--matt));
+    object-fit: contain;
+  }
+
+  .plate--cover .plate__img {
+    object-fit: cover;
+  }
+
+  /* ── Typographic fallback ──────────────────────────────────── */
+  .plate__fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink-3);
+  }
+
+  .plate__code {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-stretch: var(--stretch-condensed);
+    font-size: 22cqi;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    opacity: 0.16;
+  }
+
+  .plate__kind {
+    position: absolute;
+    left: 50%;
+    bottom: 9%;
+    transform: translateX(-50%);
+  }
+
+  /* Registration marks: a print-shop nod, drawn in CSS. */
+  .mark {
+    --size: clamp(10px, 5cqi, 18px);
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    background:
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+
+  .mark::after {
+    content: '';
+    position: absolute;
+    inset: 25%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .mark--tl {
+    top: 6%;
+    left: 4%;
+  }
+  .mark--tr {
+    top: 6%;
+    right: 4%;
+  }
+  .mark--bl {
+    bottom: 6%;
+    left: 4%;
+  }
+  .mark--br {
+    bottom: 6%;
+    right: 4%;
+  }
+</style>

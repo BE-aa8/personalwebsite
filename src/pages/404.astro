@@ -1,0 +1,30 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" masthead="compact" noindex>
+  <section class="page lost">
+    <p class="code lost__code">L-404</p>
+    <h1>Nothing filed under this address.</h1>
+    <p>It may have moved, or it was never written. <a href="/">Back to the timeline</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    padding-block: var(--space-9);
+    display: grid;
+    gap: var(--space-4);
+    max-width: 40rem;
+  }
+
+  .lost__code {
+    font-size: var(--text-3xl);
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+  }
+</style>

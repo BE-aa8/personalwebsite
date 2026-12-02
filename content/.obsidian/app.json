@@ -1,0 +1,8 @@
+{
+  "attachmentFolderPath": "media",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "entries",
+  "newLinkFormat": "relative",
+  "useMarkdownLinks": true,
+  "propertiesInDocument": "visible"
+}

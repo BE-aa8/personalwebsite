@@ -1,0 +1,102 @@
+/*
+ * Design tokens.
+ *
+ * Three voices:
+ *   --font-display  Archivo (variable width + weight). Masthead, titles, labels.
+ *   --font-text     Newsreader (variable optical size). Reading text.
+ *   --font-mono     IBM Plex Mono. Entry identifiers, dates, metadata.
+ *
+ * Colour is warm paper and near-black ink with one accent, a print
+ * vermilion, which is used sparingly: the live dot, identifiers, focus.
+ */
+
+:root {
+  /* ── Colour ─────────────────────────────────────────────────── */
+  --paper: #eeeae2;
+  --paper-2: #e5e0d5; /* plates, image backgrounds */
+  --paper-3: #d9d3c6; /* pressed / hover fills */
+  --ink: #1a1916;
+  --ink-2: #55514a; /* secondary text, ≥ 6:1 on paper */
+  --ink-3: #8a857a; /* decoration only; never small text */
+  --rule: color-mix(in srgb, var(--ink) 18%, transparent);
+  --rule-strong: var(--ink);
+  --accent: #d2421a;
+  --accent-ink: #b33612; /* accent when used for small text, ≥ 4.5:1 */
+  --selection: color-mix(in srgb, var(--accent) 28%, transparent);
+
+  color-scheme: light dark;
+
+  /* ── Type families ──────────────────────────────────────────── */
+  --font-display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* ── Type scale (fluid between ~360px and ~1440px) ──────────── */
+  --text-label: 0.6875rem; /* 11px — uppercase mono labels */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); /* 17→19px */
+  --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-2xl: clamp(2.25rem, 1.6rem + 2.8vw, 4.25rem);
+  --text-3xl: clamp(3rem, 1.8rem + 5vw, 7rem);
+
+  --leading-tight: 0.92;
+  --leading-snug: 1.15;
+  --leading-text: 1.5;
+
+  --tracking-label: 0.08em;
+  --tracking-display: -0.02em;
+
+  /* Archivo width axis: 62 (condensed) → 125 (expanded) */
+  --stretch-condensed: 62%;
+  --stretch-semi: 82%;
+  --stretch-normal: 100%;
+
+  /* ── Space (4px base) ───────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 9rem;
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem); /* page side margin, 16px on phones */
+  --column-gap: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  --page-max: 104rem; /* 1664px — wide but not endless */
+  --measure: 36rem; /* comfortable reading line */
+
+  --hairline: 1px;
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-1: 120ms;
+  --duration-2: 240ms;
+  --duration-3: 480ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16140f;
+    --paper-2: #201d17;
+    --paper-3: #2b2720;
+    --ink: #ece6da;
+    --ink-2: #aea797;
+    --ink-3: #746e62;
+    --accent: #ee6239;
+    --accent-ink: #f07a55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-1: 0ms;
+    --duration-2: 0ms;
+    --duration-3: 0ms;
+  }
+}

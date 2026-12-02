@@ -1,0 +1,68 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { getEntries, TYPE_LABELS } from '~/lib/entries';
+import { formatDayMonth, isoDate } from '~/lib/format';
+
+const entries = await getEntries();
+---
+
+<BaseLayout view="timeline">
+  <!-- Phase 1 scaffold: a structural list. Replaced by the editorial timeline in Phase 2. -->
+  <ol class="scaffold page" reversed>
+    {
+      entries.map((e) => (
+        <li class="row">
+          <span class="code">{e.code}</span>
+          <time class="label" datetime={isoDate(e.data.date)}>
+            {formatDayMonth(e.data.date)}
+          </time>
+          <span class="label">{TYPE_LABELS[e.data.type].singular}</span>
+          <span class="title">
+            {e.data.title}
+            {e.data.for && <em class="for"> for {e.data.for}</em>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>
+
+<style>
+  .scaffold {
+    list-style: none;
+    padding-top: var(--space-6);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 5rem 5rem 8rem 1fr;
+    align-items: baseline;
+    gap: var(--column-gap);
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    font-stretch: var(--stretch-semi);
+    line-height: var(--leading-snug);
+  }
+
+  .for {
+    font-family: var(--font-text);
+    font-weight: 400;
+    font-size: 0.8em;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: auto auto 1fr;
+    }
+    .title {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

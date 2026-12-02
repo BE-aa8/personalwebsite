@@ -1,0 +1,52 @@
+---
+/**
+ * "(STILL RUNNING)" with a small recording-light dot.
+ * The dot breathes slowly; it holds still for reduced-motion users.
+ */
+import { site } from '~/config/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['label', 'running', className]}>
+  <span class="running__dot" aria-hidden="true"></span>
+  {site.tagline}
+</span>
+
+<style>
+  .running {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .running__dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: breathe 2.8s var(--ease-out) infinite;
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .running__dot {
+      animation: none;
+    }
+  }
+</style>

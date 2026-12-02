@@ -1,0 +1,156 @@
+---
+/**
+ * Living styleguide: tokens, type and plates rendered with the real CSS.
+ * Not linked from the site and excluded from search engines.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Plate from '~/components/Plate.astro';
+import testPattern from '~/assets/system/test-pattern.jpg';
+
+const swatches = ['paper', 'paper-2', 'paper-3', 'ink', 'ink-2', 'ink-3', 'accent', 'accent-ink'];
+const ratios = ['1/1', '4/5', '3/2', '16/9'] as const;
+---
+
+<BaseLayout title="System" masthead="compact" noindex>
+  <div class="page system">
+    <h1 class="label">Design system</h1>
+
+    <section>
+      <h2 class="label">Colour</h2>
+      <ul class="swatches">
+        {
+          swatches.map((s) => (
+            <li>
+              <span class="chip" style={`background: var(--${s})`} />
+              <code class="label">--{s}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="type">
+      <h2 class="label">Type</h2>
+      <p class="spec-3xl">Still running</p>
+      <p class="spec-2xl">Featured entry title</p>
+      <p class="spec-xl">Entry title, set in Archivo</p>
+      <p class="spec-lg">Index row title at semi-condensed width</p>
+      <p class="spec-body">
+        Body text is Newsreader, which changes its drawing with size: tighter and more contrasty at
+        display sizes, sturdier at reading sizes. <em>Italic for asides, credits and captions.</em>
+      </p>
+      <p><span class="code">L-007</span> &nbsp; <span class="label">Nov 14 · Photograph</span></p>
+    </section>
+
+    <section>
+      <h2 class="label">Plates (image): same 16:10 picture in different frames</h2>
+      <div class="plates">
+        <figure>
+          <Plate src={testPattern} alt="Test pattern" ratio="4/5" />
+          <figcaption class="label">4/5 contain: matted, uncropped</figcaption>
+        </figure>
+        <figure>
+          <Plate src={testPattern} alt="Test pattern" ratio="1/1" fit="cover" />
+          <figcaption class="label">1/1 cover: cropped</figcaption>
+        </figure>
+        <figure>
+          <Plate src={testPattern} alt="Test pattern" ratio="auto" />
+          <figcaption class="label">auto: native proportions</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="label">Plates (no image)</h2>
+      <div class="plates">
+        {
+          ratios.map((r, i) => (
+            <figure>
+              <Plate ratio={r} code={`L-00${i + 1}`} kind="Photograph" />
+              <figcaption class="label">{r}</figcaption>
+            </figure>
+          ))
+        }
+        <figure>
+          <Plate ratio="1/1" code="L-005" kind="Music" tone="#d8c9ad" />
+          <figcaption class="label">1/1, custom tone</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .system {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-6);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-4);
+    border-top: var(--hairline) solid var(--rule);
+    padding-top: var(--space-3);
+  }
+
+  .swatches {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .chip {
+    display: block;
+    aspect-ratio: 3 / 2;
+    border: var(--hairline) solid var(--rule);
+    margin-bottom: var(--space-2);
+  }
+
+  .spec-3xl,
+  .spec-2xl,
+  .spec-xl,
+  .spec-lg {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .spec-3xl {
+    font-size: var(--text-3xl);
+    font-stretch: var(--stretch-condensed);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .spec-2xl {
+    font-size: var(--text-2xl);
+    font-stretch: var(--stretch-semi);
+  }
+  .spec-xl {
+    font-size: var(--text-xl);
+    font-weight: 600;
+  }
+  .spec-lg {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    font-stretch: var(--stretch-semi);
+  }
+  .spec-body {
+    max-width: var(--measure);
+  }
+
+  .plates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--column-gap);
+    align-items: end;
+  }
+
+  figure {
+    display: grid;
+    gap: var(--space-2);
+  }
+</style>

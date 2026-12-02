@@ -1,0 +1,89 @@
+---
+import { VIEWS, type ViewKey } from '~/lib/views';
+
+interface Props {
+  current?: ViewKey;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="view-nav" aria-label="Views">
+  <ul>
+    {
+      VIEWS.map((v, i) => (
+        <li>
+          <a href={v.href} aria-current={v.key === current ? 'page' : undefined}>
+            <span class="view-nav__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            {v.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    gap: var(--space-5);
+    list-style: none;
+    padding: 0;
+  }
+
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-stretch: var(--stretch-semi);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-2);
+    padding-block: var(--space-1);
+  }
+
+  .view-nav__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Underline draws in from the left on hover; stays for the current view. */
+  a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-2) var(--ease-out);
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a:hover::after,
+  a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  a[aria-current='page'] .view-nav__num {
+    color: var(--accent-ink);
+  }
+</style>

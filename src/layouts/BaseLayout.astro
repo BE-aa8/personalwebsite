@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+
+import BaseHead from '~/components/BaseHead.astro';
+import Masthead from '~/components/Masthead.astro';
+import SiteFooter from '~/components/SiteFooter.astro';
+import type { ViewKey } from '~/lib/views';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  /** Which of the three views is active, if any. */
+  view?: ViewKey;
+  /** `full` on the views, `compact` on single entries and utility pages. */
+  masthead?: 'full' | 'compact';
+}
+
+const { title, description, image, noindex, view, masthead = 'full' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} image={image} noindex={noindex} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Masthead size={masthead} view={view} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

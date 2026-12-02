@@ -1,0 +1,193 @@
+---
+import { site } from '~/config/site';
+import { getEntries } from '~/lib/entries';
+import type { ViewKey } from '~/lib/views';
+import ViewNav from './ViewNav.astro';
+import RunningMark from './RunningMark.astro';
+
+interface Props {
+  size?: 'full' | 'compact';
+  view?: ViewKey;
+}
+
+const { size = 'full', view } = Astro.props;
+
+const entries = await getEntries();
+const first = entries.at(-1);
+const last = entries.at(0);
+const range = first && last ? `${first.code} — ${last.code}` : null;
+
+const words = site.owner.split(' ');
+// The name is the page's h1 only on the homepage; elsewhere pages bring their own heading.
+const NameTag = view === 'timeline' ? 'h1' : 'p';
+---
+
+{
+  size === 'full' ? (
+    <header class="masthead masthead--full page">
+      <div class="meta">
+        <span class="label meta__range">
+          {range && (
+            <>
+              <span class="visually-hidden">Entries </span>
+              {range}
+            </>
+          )}
+        </span>
+        {site.brand && <span class="label meta__brand">{site.brand}</span>}
+        <RunningMark class="meta__running" />
+      </div>
+
+      <NameTag class="name">
+        <a href="/" aria-label={view === 'timeline' ? undefined : `${site.owner}, home`}>
+          {words.map((w, i) => (
+            <>
+              {i > 0 && ' '}
+              <span class="name__word">{w}</span>
+            </>
+          ))}
+        </a>
+      </NameTag>
+
+      <div class="bar">
+        <ViewNav current={view} />
+        <p class="bar__descriptor">{site.descriptor}</p>
+      </div>
+    </header>
+  ) : (
+    <header class="page">
+      <div class="masthead masthead--compact">
+      <a class="compact__name" href="/">
+        {site.owner}
+      </a>
+      {site.brand && <span class="label">{site.brand}</span>}
+      <RunningMark class="compact__running" />
+        <ViewNav current={view} />
+      </div>
+    </header>
+  )
+}
+
+<style>
+  /* ── Full masthead ─────────────────────────────────────────── */
+  .masthead--full {
+    padding-top: var(--space-4);
+    container-type: inline-size;
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+  }
+
+  .meta__brand {
+    color: var(--ink);
+  }
+
+  .meta :global(.meta__running) {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  /*
+   * The name is set to fill the measure exactly. --fit is the width of the
+   * name at font-size 1em, measured for Archivo at these axis settings; the
+   * font-size is then (container width / fit). Changing the name or the
+   * axes means re-measuring --fit (see docs/DESIGN.md).
+   */
+  .name {
+    --fit: 6.3;
+    font-family: var(--font-display);
+    font-size: calc(100cqi / var(--fit));
+    font-weight: 800;
+    font-stretch: var(--stretch-condensed);
+    line-height: 0.8;
+    letter-spacing: -0.012em;
+    text-transform: uppercase;
+    padding-block: 0.02em 0.06em;
+    text-wrap: nowrap;
+  }
+
+  .name a {
+    display: block;
+    text-decoration: none;
+  }
+
+  /* On narrow screens the two words stack and each fills the width. */
+  @container (max-width: 40rem) {
+    .name {
+      --fit: 3.1;
+      line-height: 0.84;
+    }
+
+    .name__word {
+      display: block;
+    }
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    border-top: 2px solid var(--rule-strong);
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .bar__descriptor {
+    font-style: italic;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    max-width: 34ch;
+    text-align: right;
+  }
+
+  @media (max-width: 40rem) {
+    .meta {
+      grid-template-columns: 1fr auto;
+    }
+
+    .meta__brand {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .meta :global(.meta__running) {
+      grid-column: 2;
+    }
+
+    .bar__descriptor {
+      text-align: left;
+    }
+  }
+
+  /* ── Compact masthead ──────────────────────────────────────── */
+  .masthead--compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-4) var(--space-3);
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .compact__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    font-stretch: var(--stretch-condensed);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .masthead--compact :global(.view-nav) {
+    margin-left: auto;
+  }
+</style>
