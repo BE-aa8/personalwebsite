@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { resolveImageProperty } from '~/lib/obsidian';
 
 /**
  * One collection powers the whole site.
@@ -36,6 +37,32 @@ function dropBlanks(value: unknown): unknown {
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && Object.getPrototypeOf(v) === Object.prototype;
 
+/**
+ * Image properties may be written Obsidian-style (`[[porch.jpg]]`) or as plain
+ * filenames; resolve them to paths Astro can load. Gallery images may also be a
+ * plain list of links instead of { src, alt, caption } objects.
+ */
+function resolveImages(value: unknown): unknown {
+  if (!isPlainObject(value)) return value;
+  const data = { ...value };
+  if (data.cover !== undefined) data.cover = resolveImageProperty(data.cover);
+  if (Array.isArray(data.images)) {
+    data.images = data.images.map((img, i) =>
+      typeof img === 'string'
+        ? { src: resolveImageProperty(img), alt: `Photograph ${i + 1} from “${String(data.title ?? '')}”` }
+        : isPlainObject(img)
+          ? { ...img, src: resolveImageProperty(img.src) }
+          : img,
+    );
+  }
+  if (Array.isArray(data.tracks)) {
+    data.tracks = data.tracks.map((t) =>
+      isPlainObject(t) && t.artwork !== undefined ? { ...t, artwork: resolveImageProperty(t.artwork) } : t,
+    );
+  }
+  return data;
+}
+
 export const ENTRY_TYPES = ['project', 'music', 'photo', 'video', 'note'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
@@ -70,7 +97,8 @@ const entries = defineCollection({
         type: z.enum(ENTRY_TYPES),
         /** Stored internally; drives ordering and numbering. */
         date: z.coerce.date(),
-        summary: z.string(),
+        /** One or two sentences. Required once the entry isn't a draft. */
+        summary: z.string().default(''),
 
         cover: image().optional(),
         coverAlt: z.string().optional(),
@@ -118,6 +146,11 @@ const entries = defineCollection({
             message: 'Add `coverAlt` describing the cover image (used by screen readers).',
           });
         }
+        // Drafts may be unfinished; only completed entries must be whole.
+        if (data.draft) return;
+        if (!data.summary.trim()) {
+          ctx.addIssue({ code: 'custom', path: ['summary'], message: 'Add a one- or two-sentence `summary`.' });
+        }
         if (data.type === 'music' && data.tracks.length === 0) {
           ctx.addIssue({
             code: 'custom',
@@ -134,7 +167,7 @@ const entries = defineCollection({
         }
       });
 
-    return z.preprocess(dropBlanks, fields);
+    return z.preprocess((v) => resolveImages(dropBlanks(v)), fields);
   },
 });
 

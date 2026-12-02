@@ -11,6 +11,8 @@ npm install
 npm run dev      # http://localhost:4321, drafts visible
 npm run build    # production build into dist/
 npm run preview  # serve the production build
+npm run new -- month   # start this month's drafts
+npm run photos         # shrink new photos, strip location data
 ```
 
 ## Where things live

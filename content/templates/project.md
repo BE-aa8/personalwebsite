@@ -1,6 +1,7 @@
 ---
-title:
+title: "{{title}}"
 type: project
+draft: true
 date: {{date}}
 summary:
 cover:

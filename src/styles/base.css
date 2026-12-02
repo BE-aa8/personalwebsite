@@ -194,3 +194,10 @@ hr {
 .prose img {
   margin-block: var(--space-5);
 }
+
+/* ==Highlights== from Obsidian: a soft vermilion wash instead of fluorescent yellow. */
+mark {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: inherit;
+  padding: 0 0.1em;
+}

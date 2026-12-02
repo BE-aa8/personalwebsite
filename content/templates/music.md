@@ -1,6 +1,7 @@
 ---
-title: Five songs
+title: "{{title}}"
 type: music
+draft: true
 date: {{date}}
 summary:
 tracks:

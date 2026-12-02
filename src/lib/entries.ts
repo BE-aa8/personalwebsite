@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from '~/config/site';
 import type { EntryType } from '~/content.config';
+import { getSpotifyArtwork } from './spotify';
 
 /**
  * The data layer. Every view (timeline, grid, index) reads from here, so
@@ -41,12 +42,16 @@ let cache: Promise<Entry[]> | undefined;
  * in `astro dev` they appear so you can preview them.
  */
 export function getEntries(): Promise<Entry[]> {
+  // In dev, reload every time so edits show up immediately.
+  if (import.meta.env.DEV) return load();
   cache ??= load();
   return cache;
 }
 
 async function load(): Promise<Entry[]> {
   const all = await getCollection('entries', ({ data }) => import.meta.env.DEV || !data.draft);
+
+  await fillSpotifyArtwork(all);
 
   const chronological = all.sort(
     (a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id),
@@ -59,6 +64,20 @@ async function load(): Promise<Entry[]> {
   });
 
   return numbered.reverse();
+}
+
+/** Tracks with a Spotify link but no artwork get the album cover from Spotify. */
+async function fillSpotifyArtwork(entries: CollectionEntry<'entries'>[]): Promise<void> {
+  const links = entries.flatMap((e) =>
+    e.data.tracks.filter((t) => !t.artwork && t.spotify).map((t) => t.spotify!),
+  );
+  if (links.length === 0) return;
+  const artwork = await getSpotifyArtwork(links);
+  for (const e of entries) {
+    for (const t of e.data.tracks) {
+      if (!t.artwork && t.spotify && artwork.has(t.spotify)) t.artwork = artwork.get(t.spotify);
+    }
+  }
 }
 
 /** Top-level paths owned by the site itself. */
