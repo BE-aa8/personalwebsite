@@ -33,10 +33,11 @@ export const site = {
   },
 
   /**
-   * Production URL. Used for canonical links, the sitemap and social cards.
-   * TODO: replace once the domain is decided.
+   * Production origin, used for canonical links and social cards. The
+   * GitHub Pages workflow overrides this (and the /personalwebsite/ sub-path)
+   * automatically, so it only needs changing for a custom domain.
    */
-  url: 'https://andrewaldrich.example',
+  url: 'https://be-aa8.github.io',
 
   locale: 'en-US',
 

@@ -4,7 +4,9 @@ import { site } from './src/config/site';
 import { obsidianMarkdown } from './src/lib/obsidian';
 
 export default defineConfig({
-  site: site.url,
+  // The deploy workflow passes the real address; locally the site runs at /.
+  site: process.env.SITE_URL || site.url,
+  base: process.env.BASE_PATH || '/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   markdown: {

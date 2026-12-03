@@ -3,6 +3,7 @@ import { site } from '~/config/site';
 import { getEntries } from '~/lib/entries';
 import type { ViewKey } from '~/lib/views';
 import ViewNav from './ViewNav.astro';
+import { url } from '~/lib/paths';
 import RunningMark from './RunningMark.astro';
 
 interface Props {
@@ -39,7 +40,7 @@ const NameTag = view === 'timeline' ? 'h1' : 'p';
       </div>
 
       <NameTag class="name">
-        <a href="/" aria-label={view === 'timeline' ? undefined : `${site.owner}, home`}>
+        <a href={url()} aria-label={view === 'timeline' ? undefined : `${site.owner}, home`}>
           {words.map((w, i) => (
             <>
               {i > 0 && ' '}
@@ -57,7 +58,7 @@ const NameTag = view === 'timeline' ? 'h1' : 'p';
   ) : (
     <header class="page">
       <div class="masthead masthead--compact">
-      <a class="compact__name" href="/">
+      <a class="compact__name" href={url()}>
         {site.owner}
       </a>
       {site.brand && <span class="label">{site.brand}</span>}

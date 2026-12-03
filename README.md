@@ -28,4 +28,6 @@ npm run photos         # shrink new photos, strip location data
 | `src/styles/tokens.css` | Colours, type, spacing. |
 | `/system/` | Unlisted styleguide page that renders the design tokens. |
 
+Live at **https://be-aa8.github.io/personalwebsite/**, deployed by GitHub Pages on every push to `main`. See [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 See [`docs/CONTENT.md`](docs/CONTENT.md) for the monthly routine and every field, and [`docs/DESIGN.md`](docs/DESIGN.md) for the design system.

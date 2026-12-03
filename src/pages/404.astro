@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import { url } from '~/lib/paths';
 ---
 
 <BaseLayout title="Not found" masthead="compact" noindex>
   <section class="page lost">
     <p class="code lost__code">L-404</p>
     <h1>Nothing filed under this address.</h1>
-    <p>It may have moved, or it was never written. <a href="/">Back to the timeline</a>.</p>
+    <p>It may have moved, or it was never written. <a href={url()}>Back to the timeline</a>.</p>
   </section>
 </BaseLayout>
 

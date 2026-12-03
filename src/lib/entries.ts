@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from '~/config/site';
 import type { EntryType } from '~/content.config';
 import { getSpotifyArtwork } from './spotify';
+import { url } from './paths';
 
 /**
  * The data layer. Every view (timeline, grid, index) reads from here, so
@@ -60,7 +61,7 @@ async function load(): Promise<Entry[]> {
   const taken = new Set<string>(RESERVED_SLUGS);
   const numbered = chronological.map((entry, i) => {
     const slug = assignSlug(entry, taken);
-    return { ...entry, number: i + 1, code: formatCode(i + 1), slug, href: `/${slug}/` };
+    return { ...entry, number: i + 1, code: formatCode(i + 1), slug, href: url(`/${slug}/`) };
   });
 
   return numbered.reverse();
