@@ -228,6 +228,13 @@ const visualSizes =
     transform: translateX(3px);
   }
 
+  /* Single column (phone/tablet): keep portraits from filling a whole screen. */
+  @media (max-width: 63.99rem) {
+    .entry--portrait .entry__visual {
+      max-width: min(100%, 30rem, 56svh);
+    }
+  }
+
   /* ── Desktop: twelve columns, rail in the first two ───────── */
   @media (min-width: 64rem) {
     .entry {

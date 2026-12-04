@@ -7,10 +7,12 @@
 | Role | Face | Use |
 | --- | --- | --- |
 | Display | Archivo (variable width 62–125, weight 100–900) | Masthead (condensed 800), titles, view nav |
-| Text | Newsreader (variable optical size) | Reading text, italics for asides and credits |
+| Text | Newsreader (variable weight) | Reading text, italics for asides and credits |
 | Mono | IBM Plex Mono 400/500 | Entry IDs, dates, labels |
 
 All fonts are self-hosted through Fontsource, so there are no third-party font requests.
+
+Newsreader is loaded as its weight-only files (122 KB) rather than the optical-size ones (278 KB): it's only used at reading sizes, where the difference is barely visible. To switch back, change the two `newsreader/wght*.css` imports in `src/layouts/BaseLayout.astro` to `opsz.css` and `opsz-italic.css`. The masthead face is preloaded so the name doesn't reflow, and all CSS is inlined into each page (it's ~20 KB) to avoid a render-blocking request.
 
 ## Colour
 

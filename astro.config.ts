@@ -9,6 +9,8 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // The whole stylesheet is ~20 KB; inlining it saves a render-blocking round trip.
+  build: { inlineStylesheets: 'always' },
   markdown: {
     // Obsidian-flavoured Markdown: [[wikilinks]], ![[embeds]], ==highlights==, %%comments%%.
     processor: satteri({

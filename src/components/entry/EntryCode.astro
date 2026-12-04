@@ -15,7 +15,8 @@ const { code, number, size = 'lg' } = Astro.props;
 const digits = String(number).padStart(site.entryId.digits, '0');
 ---
 
-<span class:list={['entry-code', `entry-code--${size}`]} aria-label={code}>
+<span class:list={['entry-code', `entry-code--${size}`]}>
+  <span class="visually-hidden">{code}</span>
   <span class="entry-code__prefix" aria-hidden="true">{site.entryId.prefix}–</span>
   <span class="entry-code__num" aria-hidden="true">{digits}</span>
 </span>

@@ -11,6 +11,8 @@ npm install
 npm run dev      # http://localhost:4321, drafts visible
 npm run build    # production build into dist/
 npm run preview  # serve the production build
+npm run check    # type-check code and validate every entry
+npm run check:links    # after a build: every internal link resolves
 npm run new -- month   # start this month's drafts
 npm run photos         # shrink new photos, strip location data
 ```

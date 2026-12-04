@@ -13,7 +13,9 @@
     "astro": "astro",
     "new": "node scripts/new.mjs",
     "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "photos": "node scripts/photos.mjs"
+    "photos": "node scripts/photos.mjs",
+    "check": "astro check",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
@@ -23,6 +25,9 @@
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "sharp": "0.35.6"
+    "@astrojs/check": "0.9.12",
+    "@types/node": "22.20.7",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3"
   }
 }

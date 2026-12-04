@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '~/styles/tokens.css';
@@ -21,15 +21,24 @@ interface Props {
   view?: ViewKey;
   /** `full` on the views, `compact` on single entries and utility pages. */
   masthead?: 'full' | 'compact';
+  type?: 'website' | 'article';
+  schema?: unknown;
 }
 
-const { title, description, image, noindex, view, masthead = 'full' } = Astro.props;
+const { title, description, image, noindex, view, masthead = 'full', type, schema } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} image={image} noindex={noindex} />
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+      type={type}
+      schema={schema}
+    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

@@ -1,0 +1,49 @@
+---
+/**
+ * Shown by the three views when the archive has no published entries.
+ * Real content never sees this; it exists so an empty build still reads as intentional.
+ */
+import { site } from '~/config/site';
+
+const zero = '0'.repeat(site.entryId.digits);
+---
+
+<div class="empty page">
+  <p class="empty__code" aria-hidden="true">
+    <span class="empty__prefix">{site.entryId.prefix}–</span>{zero}
+  </p>
+  <p class="empty__text">Nothing on the list yet.</p>
+  <p class="label">The first entry will appear here.</p>
+</div>
+
+<style>
+  .empty {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-9) var(--space-10);
+  }
+
+  .empty__code {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-stretch: var(--stretch-condensed);
+    font-size: var(--text-3xl);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--ink-3);
+  }
+
+  .empty__prefix {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    vertical-align: top;
+    margin-right: 0.4em;
+  }
+
+  .empty__text {
+    font-size: var(--text-lg);
+    font-style: italic;
+  }
+</style>

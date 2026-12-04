@@ -3,7 +3,7 @@
  *
  * Three voices:
  *   --font-display  Archivo (variable width + weight). Masthead, titles, labels.
- *   --font-text     Newsreader (variable optical size). Reading text.
+ *   --font-text     Newsreader (variable weight). Reading text.
  *   --font-mono     IBM Plex Mono. Entry identifiers, dates, metadata.
  *
  * Colour is warm paper and near-black ink with one accent, a print

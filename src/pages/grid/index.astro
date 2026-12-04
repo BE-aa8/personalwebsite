@@ -8,6 +8,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Plate from '~/components/Plate.astro';
 import TypeFilter from '~/components/TypeFilter.astro';
+import EmptyState from '~/components/EmptyState.astro';
 import { getEntries, TYPE_LABELS } from '~/lib/entries';
 import { entryVisual, type Visual } from '~/lib/visual';
 import type { EntryType } from '~/content.config';
@@ -107,8 +108,9 @@ const sizes: Record<Size, string> = {
 ---
 
 <BaseLayout view="grid" title="Grid" description="Everything in the archive, as pictures.">
-  <div class="page grid-view">
-    <h1 class="visually-hidden">Grid</h1>
+  <h1 class="visually-hidden">Grid</h1>
+  {!tiles.length && <EmptyState />}
+  <div class="page grid-view" hidden={!tiles.length}>
     <TypeFilter scope="grid" counts={counts} total={tiles.length} noun="pictures" />
 
     <ul class="wall" data-filter-scope="grid">

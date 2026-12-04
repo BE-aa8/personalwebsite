@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Timeline from '~/components/timeline/Timeline.astro';
+import EmptyState from '~/components/EmptyState.astro';
 import { getEntries } from '~/lib/entries';
+import { homeSchema } from '~/lib/seo';
 
 const entries = await getEntries();
 ---
 
-<BaseLayout view="timeline">
-  <Timeline entries={entries} />
+<BaseLayout view="timeline" schema={homeSchema(Astro.site)}>
+  {entries.length ? <Timeline entries={entries} /> : <EmptyState />}
 </BaseLayout>

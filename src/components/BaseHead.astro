@@ -1,6 +1,9 @@
 ---
 import { site, siteTitle } from '~/config/site';
 import { url } from '~/lib/paths';
+import { absolute, jsonLd } from '~/lib/seo';
+// The masthead face — preloaded so the name doesn't reflow when the font arrives.
+import displayFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
   /** Page-specific title. Omit on the homepage. */
@@ -9,9 +12,20 @@ interface Props {
   /** Absolute or root-relative URL of a social image. */
   image?: string;
   noindex?: boolean;
+  /** `article` on single entries. */
+  type?: 'website' | 'article';
+  /** schema.org structured data for this page. */
+  schema?: unknown;
 }
 
-const { title, description = site.descriptor, image, noindex = false } = Astro.props;
+const {
+  title,
+  description = site.descriptor,
+  image,
+  noindex = false,
+  type = 'website',
+  schema,
+} = Astro.props;
 
 const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -31,8 +45,11 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
 <meta name="theme-color" content="#eeeae2" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)" />
 <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+<link rel="alternate" type="application/rss+xml" title={siteTitle} href={absolute('/rss.xml', Astro.site)} />
+<link rel="sitemap" href={url('/sitemap.xml')} />
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
 <meta property="og:site_name" content={siteTitle} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
@@ -40,3 +57,4 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
 <meta property="og:locale" content={site.locale.replace('-', '_')} />
 {ogImage && <meta property="og:image" content={ogImage} />}
 <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+{schema ? <script type="application/ld+json" set:html={jsonLd(schema)} /> : null}

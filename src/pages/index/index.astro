@@ -8,6 +8,7 @@ import { render } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Plate from '~/components/Plate.astro';
 import TypeFilter from '~/components/TypeFilter.astro';
+import EmptyState from '~/components/EmptyState.astro';
 import EntryFacts from '~/components/entry/EntryFacts.astro';
 import EntryLinks from '~/components/entry/EntryLinks.astro';
 import Tracklist from '~/components/entry/Tracklist.astro';
@@ -34,8 +35,9 @@ const stamp = (d: Date) => isoDate(d).replaceAll('-', '.');
 ---
 
 <BaseLayout view="index" title="Index" description="Every entry in one list.">
-  <div class="page index-view">
-    <h1 class="visually-hidden">Index</h1>
+  <h1 class="visually-hidden">Index</h1>
+  {!entries.length && <EmptyState />}
+  <div class="page index-view" hidden={!entries.length}>
     <TypeFilter scope="index" counts={counts} total={entries.length} />
 
     <div class="index-head label" aria-hidden="true">
